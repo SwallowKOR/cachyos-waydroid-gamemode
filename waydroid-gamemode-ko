@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# A separate Steam target keeps Korean selected even if Steam drops launch options.
+set -eu
+launcher_dir=$(dirname -- "$(readlink -f -- "$0")")
+exec bash "$launcher_dir/waydroid-gamemode" --lang ko "$@"

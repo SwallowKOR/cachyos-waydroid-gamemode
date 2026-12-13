@@ -18,6 +18,8 @@ class Installer(Sandbox):
         os.environ["XDG_DATA_HOME"] = str(data)
         self.installed = data / "waydroid-gamemode"
         self.entry = data / "applications/waydroid-gamemode.desktop"
+        self.ko_link = self.bin_link.with_name("waydroid-gamemode-ko")
+        self.ko_entry = self.entry.with_name("waydroid-gamemode-ko.desktop")
 
     def install(self, *args, ok=True):
         return subprocess.run(
@@ -56,6 +58,46 @@ class Installer(Sandbox):
         self.assertEqual(self.bin_link.read_text(), "someone else's file")
         self.assertEqual(self.commands(), [])
 
+    def test_language_shortcuts_are_independent_of_desktop_locale(self):
+        os.environ["LANGUAGE"] = "ko_KR:ko"
+        self.assertIn("Installed Waydroid Game Mode", self.install("--no-deps").stdout)
+        self.assertEqual(self.entry.read_text().splitlines()[2], "Name=Waydroid Game Mode")
+        self.assertFalse(self.ko_entry.exists())
+        self.assertIn(
+            "open Android home directly", subprocess.check_output([self.bin_link, "--help"], text=True)
+        )
+        english = self.entry.read_bytes()
+
+        os.environ["LANGUAGE"] = "en_US"
+        self.assertIn("한국어", self.install("--lang", "ko", "--no-deps").stdout)
+        self.assertIn("Name=Waydroid Game Mode (한국어)", self.ko_entry.read_text())
+        self.assertIn(f'Exec="{self.ko_link}"', self.ko_entry.read_text())
+        self.assertIn("Android 홈 바로 실행", subprocess.check_output([self.ko_link, "--help"], text=True))
+        self.assertEqual(self.entry.read_bytes(), english)
+        if shutil.which("desktop-file-validate"):
+            subprocess.run(["desktop-file-validate", self.entry, self.ko_entry], check=True)
+
+        apps = self.entry.parent / "waydroid.org.demo.game.desktop"
+        apps.write_text("[Desktop Entry]\nName=Game\nName[ko]=게임\n")
+        for path, flags, label in (
+            (self.bin_link, [], "Game"),
+            (self.ko_link, [], "게임"),
+            (self.bin_link, ["--lang", "ko"], "게임"),
+            (self.ko_link, ["--lang", "en"], "Game"),
+        ):
+            output = subprocess.check_output([path, *flags, "--list-apps"], text=True)
+            self.assertEqual(output, f"org.demo.game\t{label}\n")
+        self.install("--uninstall")
+        for path in (self.bin_link, self.ko_link, self.entry, self.ko_entry, self.installed):
+            self.assertFalse(os.path.lexists(path))
+        self.assertTrue(apps.exists())
+
+    def test_invalid_language_rejected_before_install(self):
+        for args in (["--lang"], ["--lang", "invalid"], ["--lang", "ko", "--no-deps", "--uninstall"]):
+            self.assertNotEqual(self.install(*args, ok=False).returncode, 0)
+        self.assertFalse(self.installed.exists())
+        self.assertEqual(self.commands(), [])
+
     def test_literal_percent_is_not_a_desktop_field_code(self):
         os.environ["HOME"] = str(self.home / "한글 100%u")
         self.install("--no-deps")
@@ -80,12 +122,12 @@ class Installer(Sandbox):
         sudo = [c[:-3] for c in self.commands() if c[0] == "sudo"]
         self.assertEqual(sudo, [["sudo", "pacman", "-S", "--needed", "waydroid"]])
 
-    def interactive_install(self, answers):
+    def interactive_install(self, answers, *args):
         master, slave = pty.openpty()
         try:
             os.write(master, answers)
             return subprocess.run(
-                ["bash", ROOT / "install.sh"], check=True, capture_output=True, timeout=15, stdin=slave
+                ["bash", ROOT / "install.sh", *args], check=True, capture_output=True, timeout=15, stdin=slave
             )
         finally:
             os.close(master)
@@ -109,6 +151,31 @@ class Installer(Sandbox):
             imports = [c[:-3] for c in self.commands() if c[0] == "steamos-add-to-steam"]
             self.assertEqual(imports, [["steamos-add-to-steam", str(self.entry)]] * count)
             self.assertFalse(any(c[0] == "sudo" for c in self.commands()))
+
+    def test_korean_steam_import_selects_only_korean_shortcut(self):
+        answers = b"" if Path("/var/lib/waydroid/waydroid.cfg").is_file() else b"n\n"
+        self.interactive_install(answers + b"y\n", "--lang", "ko")
+        imports = [c[:-3] for c in self.commands() if c[0] == "steamos-add-to-steam"]
+        self.assertEqual(imports, [["steamos-add-to-steam", str(self.ko_entry)]])
+        self.assertFalse(self.entry.exists())
+        self.assertFalse(any(c[0] == "sudo" for c in self.commands()))
+
+    def test_korean_single_file_installer(self):
+        bundle = self.home / "한국어판 설치.sh"
+        subprocess.run(
+            ["bash", ROOT / "tools/build-installer.sh", "--lang", "ko", bundle],
+            cwd=self.home,
+            check=True,
+            capture_output=True,
+        )
+        result = subprocess.run(
+            ["bash", bundle, "--no-deps"], cwd=self.home, text=True, check=True, capture_output=True
+        )
+        self.assertIn("한국어", result.stdout)
+        self.assertTrue(os.access(self.ko_link, os.X_OK))
+        self.assertTrue(self.ko_entry.exists())
+        self.assertFalse(self.entry.exists())
+        self.assertEqual(self.commands(), [])
 
     def test_portable_installer_from_any_working_directory(self):
         bundle = self.home / "Installer file.sh"

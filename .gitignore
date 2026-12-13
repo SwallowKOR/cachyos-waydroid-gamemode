@@ -4,3 +4,4 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 waydroid-gamemode-installer.sh
+waydroid-gamemode-installer-ko.sh

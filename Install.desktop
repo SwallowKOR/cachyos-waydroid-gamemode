@@ -1,11 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Install Waydroid Game Mode
-Name[ko]=Waydroid Game Mode 설치
 Comment=Run install.sh from this folder in a terminal
-Comment[ko]=현재 폴더의 install.sh를 터미널에서 실행합니다
 Icon=system-software-install
 Terminal=true
-Exec=bash -c "test -f \\"\\$1\\" && bash \\"\\$(dirname -- \\"\\$1\\")/install.sh\\"; result=\\$?; read -r -p 'Press Enter to close / Enter 키로 닫기 '; exit \\$result" -- %k
+Exec=bash -c "test -f \\"\\$1\\" && bash \\"\\$(dirname -- \\"\\$1\\")/install.sh\\"; result=\\$?; read -r -p 'Press Enter to close '; exit \\$result" -- %k
 Categories=Game;
 StartupNotify=false

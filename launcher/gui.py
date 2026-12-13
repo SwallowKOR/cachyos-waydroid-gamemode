@@ -24,7 +24,17 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from common import RESOLUTIONS, VERSION, installed_apps, log_file, phase_label, tr, valid_size
+from common import (
+    RESOLUTIONS,
+    VERSION,
+    app_name,
+    command_name,
+    installed_apps,
+    log_file,
+    phase_label,
+    tr,
+    valid_size,
+)
 from controller import Controller
 from host import available_backends, checks, gamescope
 from session import LaunchError, launch
@@ -62,7 +72,7 @@ class Window(QWidget):
         self.problem = ""
         self.report = ""
         self.setObjectName("window")
-        self.setWindowTitle("Waydroid Game Mode")
+        self.setWindowTitle(app_name())
         self.setWindowIcon(QIcon(str(ART / "icon.svg")))
         self.setMinimumSize(580, 400)
 
@@ -470,8 +480,8 @@ class Window(QWidget):
 
 def run(profile):
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("Waydroid Game Mode")
-    app.setDesktopFileName("waydroid-gamemode")
+    app.setApplicationName(app_name())
+    app.setDesktopFileName(command_name())
     font = QFont()
     font.setFamilies(["Inter", "Noto Sans", "Noto Sans CJK KR", "DejaVu Sans"])
     app.setFont(font)

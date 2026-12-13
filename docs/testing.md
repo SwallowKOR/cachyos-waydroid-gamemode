@@ -1,5 +1,7 @@
 # Setup and testing
 
+[한국어로 보기](testing.ko.md)
+
 ## Dependencies on CachyOS
 
 Use `bash install.sh` for the interactive install. For an existing, up-to-date Arch-based system, the equivalent manual package list is below. Keep an existing Waydroid installation if it comes from another package.
@@ -20,19 +22,26 @@ Run from the repository root as a normal user. The tests use temporary home dire
 
 ```sh
 python3 -m unittest discover -s tests -v
-shellcheck install.sh waydroid-cage.sh waydroid-gamemode tools/*.sh tests/*.sh
-desktop-file-validate Install.desktop
+shellcheck install.sh waydroid-cage.sh waydroid-gamemode waydroid-gamemode-ko tools/*.sh tests/*.sh
+desktop-file-validate Install.desktop Install-ko.desktop
 ruff check launcher tests
 ruff format --check launcher tests
 ```
 
 For an additional integration test, install Cage, Xwayland, Xvfb, `xvfb-run`, `xauth`, `wlr-randr` and `xdpyinfo`. Run `bash tests/cage-smoke.sh`. It starts its own X server and headless Wayland compositor, verifies the actual output sizes inside Cage and exercises both legacy launch modes. Only the Waydroid command is simulated. No Android images are required.
 
-To build the single-file installer run `bash tools/build-installer.sh`. The output is `waydroid-gamemode-installer.sh` and the command prints its SHA-256 digest. The bundle contains launcher code, artwork, the installer and the license. It uses local files and needs no Git checkout at install time. Missing packages and Android images still need an internet connection.
+## Standalone installers
+
+| Language | Build command | Output |
+| --- | --- | --- |
+| English | `bash tools/build-installer.sh` | `waydroid-gamemode-installer.sh` |
+| Korean | `bash tools/build-installer.sh --lang ko` | `waydroid-gamemode-installer-ko.sh` |
+
+Both commands print a SHA-256 digest. The bundles contain the same launcher code, artwork, installer and license. Each adds its own shortcut. No Git checkout is required at install time. Missing packages and Android images still need an internet connection.
 
 ## Handheld test checklist
 
-1. In Desktop Mode, use the same account as Steam. Extract the project into a path containing spaces and open `Install.desktop`. Check that it runs the included installer. Existing images should skip the Android download prompt. Confirm a standard Waydroid session can launch Android, then save work and stop it.
+1. In Desktop Mode, use the same account as Steam. Extract the project into a path containing spaces. Check `Install.desktop` and `Install-ko.desktop` with an English and a Korean system locale. The two shortcuts should always open in their own languages. Existing images should skip the Android download prompt. Confirm a standard Waydroid session can launch Android, then save work and stop it.
 2. From **System check**, confirm the display and container status. Launch **Android home**. Check landscape rotation, touch alignment, audio, Wi-Fi and keyboard input. Return to the menu and select an installed app.
 3. In Game Mode, leave compatibility tools disabled. Test the D-pad, A and B. Try the panel's native resolution and 1280 × 720. Repeat after sleep and resume, then with a dock or external monitor if available.
 4. Exit through Steam during boot and after boot. Verify the shortcut stops, `waydroid status` reports a stopped session and the next launch succeeds. Confirm unrelated Cage processes and system display settings are unchanged.

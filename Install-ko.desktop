@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Waydroid Game Mode 한국어판 설치
+Comment=이 폴더의 설치 프로그램을 열고 한국어 바로가기를 추가합니다
+Icon=system-software-install
+Terminal=true
+Exec=bash -c "test -f \\"\\$1\\" && bash \\"\\$(dirname -- \\"\\$1\\")/install.sh\\" --lang ko; result=\\$?; read -r -p 'Enter 키로 닫기 '; exit \\$result" -- %k
+Categories=Game;
+StartupNotify=false

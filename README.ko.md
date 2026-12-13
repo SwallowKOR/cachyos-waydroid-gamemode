@@ -1,6 +1,6 @@
-# Waydroid Game Mode
+# Waydroid Game Mode 한국어판
 
-[English](README.md) · [테스트 방법과 패키지 목록](docs/testing.md) · [MIT 라이선스](LICENSE)
+[English](README.md) · **한국어** · [테스트 방법과 패키지 목록](docs/testing.ko.md) · [MIT 라이선스](LICENSE)
 
 **CachyOS Handheld**의 Steam 게임 모드에서 Android 홈이나 원하는 앱을 열 수 있습니다. 방향 패드, 터치, 키보드로 실행 대상과 해상도, 화면 모드를 바꾸면 다음 실행에도 설정이 유지됩니다.
 
@@ -8,13 +8,15 @@
 
 ## 데스크톱 모드에서 설치하기
 
-**ZIP 파일**을 받았다면 압축을 풀고 **Waydroid Game Mode 설치**(`Install.desktop`)를 여세요. 같은 폴더의 `install.sh`가 터미널에서 실행됩니다. GitHub에서는 **Code → Download ZIP**으로 전체 프로젝트를 받을 수 있습니다.
+[설치 ZIP 다운로드](https://github.com/SwallowKOR/cachyos-waydroid-gamemode/archive/refs/heads/main.zip) 후 압축을 풀고 **Waydroid Game Mode 한국어판 설치**(`Install-ko.desktop`)를 여세요. 시스템 언어와 관계없이 설치 과정과 런처 메뉴가 한국어로 표시됩니다.
 
-설치 아이콘이 열리지 않으면 압축을 푼 폴더에서 터미널을 열고 `bash install.sh`를 실행하세요. **단일 설치 파일**을 받았다면 다운로드한 폴더에서 `bash waydroid-gamemode-installer.sh`만 실행하면 됩니다. 어느 방법이든 일반 사용자로 한 번만 실행하세요.
+설치 아이콘이 열리지 않으면 압축을 푼 폴더에서 터미널을 열고 `bash install.sh --lang ko`를 실행하세요. **한국어 단일 설치 파일**을 받았다면 다운로드한 폴더에서 `bash waydroid-gamemode-installer-ko.sh`를 실행하면 됩니다. 어느 방법이든 일반 사용자로 한 번만 실행하세요.
+
+같은 ZIP 안의 `Install.desktop`은 영문판입니다. 두 버전을 설치하면 바로가기가 각각 만들어지고, 런처 설정과 Android 앱 및 저장 데이터는 공유됩니다. Android 자체의 언어 설정은 유지됩니다.
 
 1. 필요한 패키지를 설치한 뒤 Waydroid를 처음 쓰는 경우 Android 이미지를 고르세요. **y**는 기본 이미지(Vanilla), **g**는 Google 앱 포함 이미지(GAPPS), **Enter**는 건너뛰기입니다. GAPPS는 [기기 인증](https://docs.waydro.id/faq/google-play-certification)이 필요할 수 있습니다. 기존 Waydroid 설정은 유지됩니다.
 2. Steam에 등록할지 물어보면 **y**를 입력하세요. 기존에 등록한 경우 중복으로 추가할 필요가 없습니다.
-3. Steam 라이브러리에 **Waydroid Game Mode**가 있는지 확인하세요. 자동 등록 도구가 없거나 추가되지 않았다면 **게임 → 비 Steam 게임을 내 라이브러리에 추가**에서 선택하세요. 직접 찾을 때는 `~/.local/bin/waydroid-gamemode`를 지정합니다. **Proton 호환성 강제 사용은 꺼 두세요.**
+3. Steam 라이브러리에 **Waydroid Game Mode (한국어)**가 있는지 확인하세요. 자동 등록 도구가 없거나 추가되지 않았다면 **게임 → 비 Steam 게임을 내 라이브러리에 추가**에서 선택하세요. 직접 찾을 때는 `~/.local/bin/waydroid-gamemode-ko`를 지정합니다. **Proton 호환성 강제 사용은 꺼 두세요.**
 4. 게임 모드로 돌아가 처음에는 **Android 홈**을 실행하세요. Android 잠금이 풀린 뒤 Waydroid가 앱 바로가기를 만들면 다음 실행부터 설치한 앱을 고를 수 있습니다.
 
 관리자 권한은 빠진 패키지를 설치하거나 처음에 Android 이미지를 받을 때만 사용합니다. Waydroid 호환 커널과 그래픽 드라이버, D-Bus를 사용할 수 있는 그래픽 세션이 필요합니다. [Waydroid 공식 설치 가이드](https://docs.waydro.id/usage/install-on-desktops)
@@ -42,14 +44,13 @@
 
 ## Steam 실행 옵션과 터미널
 
-기본 메뉴를 보려면 Steam 실행 옵션을 비워 두세요. Android 홈으로 바로 들어가려면 `--launch`, 특정 앱만 열려면 해당 패키지 ID를 넣으세요. 시스템이 영어라면 `--lang ko`로 한국어를 지정할 수 있습니다.
+한국어판은 Steam 실행 옵션을 비워 둬도 한국어 메뉴가 열립니다. Android 홈으로 바로 들어가려면 `--launch`, 특정 앱만 열려면 해당 패키지 ID를 넣으세요. 기존 영문판 바로가기를 그대로 쓸 때는 실행 옵션에 `--lang ko`를 추가하면 한국어로 열 수 있습니다.
 
 ```bash
-~/.local/bin/waydroid-gamemode --check
-~/.local/bin/waydroid-gamemode --list-apps
-~/.local/bin/waydroid-gamemode --launch --backend x11 --resolution 1280x800
-~/.local/bin/waydroid-gamemode com.android.settings
-~/.local/bin/waydroid-gamemode --lang ko
+~/.local/bin/waydroid-gamemode-ko --check
+~/.local/bin/waydroid-gamemode-ko --list-apps
+~/.local/bin/waydroid-gamemode-ko --launch --backend x11 --resolution 1280x800
+~/.local/bin/waydroid-gamemode-ko com.android.settings
 ```
 
 직접 실행할 때도 별도 옵션이 없으면 저장한 화면 모드와 해상도를 사용합니다. 새 프로젝트의 `waydroid-cage.sh [패키지 ID]`는 이전처럼 메뉴 없이 실행합니다. 2025년에 바탕화면에 따로 받은 파일은 자동으로 바뀌지 않으니, 기존 Steam 바로가기의 대상을 새 런처로 바꿔 주세요.
@@ -66,10 +67,10 @@
 
 ## 업데이트와 제거
 
-새 버전의 설치 프로그램을 다시 실행하면 업데이트됩니다. 기존 Steam 바로가기를 유지하세요. 패키지를 직접 설치했다면 `bash install.sh --no-deps`로 런처 파일만 설치할 수 있습니다.
+새 버전의 한국어판 설치 프로그램을 다시 실행하면 업데이트됩니다. 기존 Steam 바로가기를 유지하세요. 패키지를 직접 설치했다면 `bash install.sh --lang ko --no-deps`로 런처 파일만 설치할 수 있습니다.
 
 ```bash
-bash "${XDG_DATA_HOME:-$HOME/.local/share}/waydroid-gamemode/install.sh" --uninstall
+bash "${XDG_DATA_HOME:-$HOME/.local/share}/waydroid-gamemode/install.sh" --lang ko --uninstall
 ```
 
-Steam 바로가기는 라이브러리에서 따로 제거하세요. Waydroid, Android 데이터, 시스템 패키지, 런처 설정과 로그는 유지됩니다.
+이 명령은 공용 런처와 영문판·한국어판의 데스크톱 바로가기를 함께 제거합니다. Steam 바로가기는 라이브러리에서 따로 제거하세요. Waydroid, Android 데이터, 시스템 패키지, 런처 설정과 로그는 유지됩니다.

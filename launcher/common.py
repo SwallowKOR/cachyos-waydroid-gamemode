@@ -15,14 +15,21 @@ VERSION = "2.0.0"
 BACKENDS = ("auto", "x11", "wayland", "native")
 RESOLUTIONS = ("auto", "1280x720", "1280x800", "1600x900", "1920x1080", "1920x1200", "2560x1440", "2560x1600")
 PACKAGE = re.compile(r"[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)+")
-LANGUAGE = next(
-    (os.environ[key] for key in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG") if os.environ.get(key)),
-    "en",
-).lower()[:2]
+# The main shortcut stays in English even when Steam changes the locale.
+# The Korean shortcut passes --lang ko to the same launcher.
+LANGUAGE = "en"
 
 
 def tr(english: str, korean: str) -> str:
     return korean if LANGUAGE == "ko" else english
+
+
+def app_name() -> str:
+    return tr("Waydroid Game Mode", "Waydroid Game Mode (한국어)")
+
+
+def command_name() -> str:
+    return tr(NAME, f"{NAME}-ko")
 
 
 def xdg(key: str, default: str) -> Path:
@@ -54,11 +61,16 @@ class Profile:
 
     def __post_init__(self):
         if not all(isinstance(v, str) for v in (self.backend, self.resolution, self.package)):
-            raise ValueError("Invalid settings")
+            raise ValueError(tr("Invalid settings", "설정이 잘못되었습니다"))
         if self.backend not in BACKENDS or not valid_size(self.resolution):
-            raise ValueError("Invalid display settings")
+            raise ValueError(tr("Invalid display settings", "화면 모드나 해상도가 잘못되었습니다"))
         if self.package and not PACKAGE.fullmatch(self.package):
-            raise ValueError("Expected an Android package ID such as com.android.settings")
+            raise ValueError(
+                tr(
+                    "Expected an Android package ID such as com.android.settings",
+                    "com.android.settings와 같은 Android 패키지 ID를 입력하세요",
+                )
+            )
 
     @classmethod
     def load(cls) -> Profile:

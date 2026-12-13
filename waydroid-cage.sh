@@ -5,6 +5,9 @@ launcher=$(dirname -- "$(readlink -f -- "$0")")/waydroid-gamemode
 if [[ ! -f $launcher ]]; then
     launcher="$HOME/.local/bin/waydroid-gamemode"
 fi
+if [[ ! -f $launcher && -f "$launcher-ko" ]]; then
+    launcher="$launcher-ko"
+fi
 if [[ ! -f $launcher ]]; then
     echo "Install Waydroid Game Mode first (bash install.sh)." >&2
     echo "https://github.com/SwallowKOR/cachyos-waydroid-gamemode" >&2

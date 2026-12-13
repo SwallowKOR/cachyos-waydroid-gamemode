@@ -2,7 +2,18 @@
 # Build a single offline launcher installer. System packages still use pacman.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
-output=${1:-waydroid-gamemode-installer.sh}
+language=en
+if [[ ${1:-} == --lang && $# -ge 2 ]]; then
+    language=$2
+    shift 2
+fi
+if [[ $language != en && $language != ko || ${1:-} == --* || $# -gt 1 ]]; then
+    echo "Usage: bash tools/build-installer.sh [--lang en|ko] [output]" >&2
+    exit 1
+fi
+suffix=
+if [[ $language == ko ]]; then suffix=-ko; fi
+output=${1:-waydroid-gamemode-installer$suffix.sh}
 {
     cat <<'HEADER'
 #!/usr/bin/env bash
@@ -14,11 +25,11 @@ trap 'rm -rf -- "$temp_dir"' EXIT
 base64 --decode <<'PAYLOAD' | tar -xzf - --no-same-owner -C "$temp_dir"
 HEADER
     tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
-        --mode='u+rwX,go+rX,go-w' -czf - LICENSE install.sh waydroid-gamemode waydroid-cage.sh \
+        --mode='u+rwX,go+rX,go-w' -czf - LICENSE install.sh waydroid-gamemode waydroid-gamemode-ko waydroid-cage.sh \
         launcher/*.py launcher/art/*.svg | base64
-    cat <<'FOOTER'
+    cat <<FOOTER
 PAYLOAD
-bash "$temp_dir/install.sh" "$@"
+bash "\$temp_dir/install.sh" --lang "$language" "\$@"
 FOOTER
 } > "$output"
 chmod 755 "$output"

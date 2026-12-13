@@ -1,6 +1,6 @@
 # Waydroid Game Mode
 
-[한국어 설치 가이드](README.ko.md) · [Testing on a handheld](docs/testing.md) · [MIT license](LICENSE)
+**English** · [한국어판 설치 안내](README.ko.md) · [Testing on a handheld](docs/testing.md) · [MIT license](LICENSE)
 
 Launch Android or a specific Android app from Steam Game Mode on **CachyOS Handheld**. Pick a target, resolution and display mode with the D-pad, touch or keyboard. The launcher remembers your choices.
 
@@ -8,7 +8,9 @@ Launch Android or a specific Android app from Steam Game Mode on **CachyOS Handh
 
 ## Install in Desktop Mode
 
-Choose **Code → Download ZIP**, extract the archive and open **Install Waydroid Game Mode** (`Install.desktop`). This runs the included `install.sh` in a terminal.
+[Download the ZIP](https://github.com/SwallowKOR/cachyos-waydroid-gamemode/archive/refs/heads/main.zip), extract it and open **Install Waydroid Game Mode** (`Install.desktop`). The default launcher and installer are in English on every system.
+
+For the [Korean edition](README.ko.md), open `Install-ko.desktop` or run `bash install.sh --lang ko`. Each installer adds its own shortcut. You can use both side by side with the same settings, apps and Android data.
 
 If the icon does not open, run `bash install.sh` in the extracted folder. If you already have the standalone installer, run `bash waydroid-gamemode-installer.sh` in its download folder. Use one method as your regular user.
 
@@ -52,7 +54,9 @@ Leave launch options empty for the menu, use `--launch` for Android home, or ent
 ~/.local/bin/waydroid-gamemode --lang ko
 ```
 
-The GUI follows the system language (English or Korean). Use `--lang en` or `--lang ko` to override it. Direct launches use the saved display settings unless overridden. The old `waydroid-cage.sh [package]` entry point still launches directly. If your Steam shortcut points to a standalone 2025 script, change its target to the installed launcher. Files copied out of the old project are never overwritten.
+The English command is `waydroid-gamemode`. The Korean shortcut uses `waydroid-gamemode-ko`. Override either language for one launch with `--lang en` or `--lang ko`. This only changes the launcher language. Android keeps its own language settings.
+
+Direct launches use the saved display settings unless overridden. The old `waydroid-cage.sh [package]` entry point still launches directly. If your Steam shortcut points to a standalone 2025 script, change its target to the installed launcher. Files copied out of the old project are never overwritten.
 
 ## Troubleshooting
 
@@ -72,4 +76,4 @@ Run the installer from a newer copy to update. Reuse the existing Steam shortcut
 bash "${XDG_DATA_HOME:-$HOME/.local/share}/waydroid-gamemode/install.sh" --uninstall
 ```
 
-Remove the shortcut separately in Steam. Uninstalling keeps Waydroid, its Android data, system packages, settings and logs.
+This removes the shared launcher and both installed language shortcuts. Remove any Steam shortcuts separately. Uninstalling keeps Waydroid, its Android data, system packages, settings and logs.
