@@ -11,9 +11,9 @@ import common
 from common import Profile
 
 try:
-    from PyQt6.QtCore import Qt
+    from PyQt6.QtCore import QPoint, Qt
     from PyQt6.QtTest import QTest
-    from PyQt6.QtWidgets import QApplication
+    from PyQt6.QtWidgets import QApplication, QScroller
 except ImportError:
     QApplication = None
 else:
@@ -122,6 +122,30 @@ class Gui(Sandbox):
         with patch.object(controller, "monotonic", return_value=10.2):
             self.key(Qt.Key.Key_Down)
             self.assertTrue(window.backend.hasFocus())
+
+    def test_drag_app_list_then_tap_one_item(self):
+        window = self.window
+        window.apps = {f"org.test.game{i}": f"Test game {i}" for i in range(40)}
+        window.target.click()
+        self.app.processEvents()
+        items = window.options
+        view = items.viewport()
+        start = view.rect().center() + QPoint(0, 90)
+        QTest.mousePress(view, Qt.MouseButton.LeftButton, pos=start)
+        for i in range(1, 9):
+            QTest.mouseMove(view, start - QPoint(0, 20 * i))
+            QTest.qWait(30)
+        QTest.mouseRelease(view, Qt.MouseButton.LeftButton, pos=start - QPoint(0, 160))
+        QTest.qWait(80)
+        self.assertEqual(window.pages.currentWidget(), window.picker)
+        self.assertEqual(window.profile.package, "")
+        self.assertGreater(items.verticalScrollBar().value(), 0)
+        QScroller.scroller(view).stop()
+        item = items.itemAt(view.rect().center())
+        package = item.data(Qt.ItemDataRole.UserRole)
+        QTest.mouseClick(view, Qt.MouseButton.LeftButton, pos=items.visualItemRect(item).center())
+        self.wait_until(lambda: window.pages.currentWidget() == window.main)
+        self.assertEqual(Profile.load().package, package)
 
     def test_game_mode_hides_on_ready_and_returns_after_stop(self):
         window = self.window

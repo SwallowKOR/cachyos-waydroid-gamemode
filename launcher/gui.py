@@ -158,8 +158,10 @@ class Window(QWidget):
         tools.addStretch()
         page.addLayout(tools)
         self.pages.addWidget(self.health)
+        # Steam and Qt can map a touchscreen tap to a left-button press.
+        # Let the scroller hold that press until a tap and a swipe differ.
         for view in (self.options, self.output):
-            QScroller.grabGesture(view.viewport(), QScroller.ScrollerGestureType.TouchGesture)
+            QScroller.grabGesture(view.viewport(), QScroller.ScrollerGestureType.LeftMouseButtonGesture)
 
     def make_footer(self):
         footer = QHBoxLayout()
