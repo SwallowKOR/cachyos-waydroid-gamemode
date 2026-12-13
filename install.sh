@@ -119,13 +119,19 @@ ln -sfnT -- "$dest/$name" "$link"
 # Escape desktop-entry string values, then Exec quoting and field codes.
 exec_path=$(printf '%s' "$link" | sed -e 's/\\/\\\\\\\\/g' -e 's/[$"`]/\\\\&/g' -e 's/%/%%/g')
 icon_path=$(printf '%s' "$dest/launcher/art/icon.svg" | sed 's/\\/\\\\/g')
+# KDE checks the executable before expanding %% in arguments. Keep the
+# direct Steam target for normal paths and shift a literal % to an argument.
+exec_prefix=
+if [[ $link == *%* ]]; then
+    exec_prefix="/usr/bin/env "
+fi
 cat > "$desktop" <<ENTRY
 [Desktop Entry]
 Type=Application
 Name=Waydroid Game Mode
 Comment=Launch Android or an app in Steam Game Mode
 Comment[ko]=Steam 게임 모드에서 Android 또는 앱 실행
-Exec="$exec_path"
+Exec=$exec_prefix"$exec_path"
 Icon=$icon_path
 Terminal=false
 Categories=Game;

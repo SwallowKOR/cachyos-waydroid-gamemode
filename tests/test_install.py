@@ -56,6 +56,14 @@ class Installer(Sandbox):
         self.assertEqual(self.bin_link.read_text(), "someone else's file")
         self.assertEqual(self.commands(), [])
 
+    def test_literal_percent_is_not_a_desktop_field_code(self):
+        os.environ["HOME"] = str(self.home / "한글 100%u")
+        self.install("--no-deps")
+        expected = self.home / "한글 100%%u/.local/bin/waydroid-gamemode"
+        self.assertIn(f'Exec=/usr/bin/env "{expected}"', self.entry.read_text())
+        if shutil.which("desktop-file-validate"):
+            subprocess.run(["desktop-file-validate", self.entry], check=True)
+
     def test_only_missing_dependencies_are_installed(self):
         os.environ["MISSING_PACKAGES"] = "python-pyqt6 waydroid cage"
         self.install()
