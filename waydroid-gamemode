@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Steam's runtime can inject older libraries into the system Python, Qt and Cage.
+set -eu
+if [[ -n ${STEAM_RUNTIME:-} || -n ${SteamAppId:-} || -n ${SteamGameId:-} ]]; then
+    unset LD_LIBRARY_PATH LD_PRELOAD PYTHONHOME PYTHONPATH QT_PLUGIN_PATH QML2_IMPORT_PATH
+    export PATH="/usr/bin:$PATH"
+fi
+launcher_dir=$(dirname -- "$(readlink -f -- "$0")")
+exec python3 -B "$launcher_dir/launcher/main.py" "$@"
