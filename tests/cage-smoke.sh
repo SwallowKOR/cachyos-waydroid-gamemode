@@ -19,7 +19,9 @@ verify() {
     grep -qx 'running' "$log"
     grep -qx 'Finished' "$log"
 }
-timeout 25 xvfb-run -a -s '-screen 0 1280x800x24' ./waydroid-cage.sh
+# A Desktop Mode name can linger in the environment after its socket is gone.
+# Cage should be able to allocate that name for its own new output.
+WAYLAND_DISPLAY=wayland-0 timeout 25 xvfb-run -a -s '-screen 0 1280x800x24' ./waydroid-cage.sh
 verify 1280x800 "waydroid show-full-ui"
 WLR_BACKENDS=headless timeout 25 cage -- ./waydroid-cage.sh org.example.game --resolution 1920x1080 --backend wayland
 verify 1920x1080 "waydroid app launch org.example.game"

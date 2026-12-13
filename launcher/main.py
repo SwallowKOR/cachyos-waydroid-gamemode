@@ -1,14 +1,13 @@
 """Command-line and GUI entry point. CLI use does not require PyQt6."""
 
 import argparse
-import os
 import signal
 import sys
 from threading import Event
 
 import common
 from common import BACKENDS, NAME, VERSION, Profile, installed_apps, log_file, phase_label, tr
-from host import checks, gamescope, prepare_environment, wayland_display
+from host import checks, prepare_environment, prepare_gui_environment
 from session import LaunchError, launch
 
 
@@ -65,11 +64,7 @@ def main():
             return 1
         return 0
 
-    if display := wayland_display():
-        os.environ["WAYLAND_DISPLAY"] = display
-    if os.getenv("DISPLAY") and (gamescope() or not display):
-        os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
-    if not (os.getenv("DISPLAY") or wayland_display() or os.getenv("QT_QPA_PLATFORM")):
+    if not prepare_gui_environment():
         parser.error(
             tr(
                 "No display available. Use --check to run diagnostics.",

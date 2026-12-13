@@ -27,6 +27,7 @@ class Sandbox(unittest.TestCase):
             (self.bin / command).symlink_to(self.stub)
         runtime = self.home / "run"
         runtime.mkdir(mode=0o700)
+        (runtime / "wayland-3").touch()  # Existing socket simulated by is_socket below.
         env = {
             "HOME": str(self.home),
             "XDG_RUNTIME_DIR": str(runtime),

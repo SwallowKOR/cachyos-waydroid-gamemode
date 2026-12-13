@@ -91,6 +91,21 @@ class Profiles(Sandbox):
         host.prepare_environment()
         self.assertNotIn("DISPLAY", os.environ)
 
+    def test_gui_platform_order_and_overrides(self):
+        os.environ.update(GAMESCOPE_WAYLAND_DISPLAY="gamescope-1", WAYLAND_DISPLAY="stale")
+        self.assertTrue(host.prepare_gui_environment())
+        self.assertEqual(os.environ["QT_QPA_PLATFORM"], "offscreen")
+        del os.environ["QT_QPA_PLATFORM"]
+        self.assertTrue(host.prepare_gui_environment())
+        self.assertEqual(os.environ["WAYLAND_DISPLAY"], "gamescope-1")
+        self.assertEqual(os.environ.pop("QT_QPA_PLATFORM"), "xcb;wayland")
+        del os.environ["GAMESCOPE_WAYLAND_DISPLAY"]
+        os.environ["WAYLAND_DISPLAY"] = "wayland-3"
+        self.assertTrue(host.prepare_gui_environment())
+        self.assertEqual(os.environ.pop("QT_QPA_PLATFORM"), "wayland;xcb")
+        del os.environ["DISPLAY"], os.environ["WAYLAND_DISPLAY"]
+        self.assertFalse(host.prepare_gui_environment())
+
 
 class Sessions(Sandbox):
     def setUp(self):
@@ -156,7 +171,11 @@ class Sessions(Sandbox):
             pass
 
     def test_display_timeout_and_host_socket_protection(self):
-        for values in [dict(HANG="1"), dict(NESTED="wayland-3", WAYLAND_DISPLAY="wayland-3")]:
+        for values in [
+            dict(HANG="1"),
+            dict(NESTED="wayland-3", WAYLAND_DISPLAY="wayland-3"),
+            dict(NESTED="wayland-3"),  # An unrelated, unadvertised display.
+        ]:
             with (
                 patch.dict(os.environ, values),
                 patch.object(session, "CAGE_TIMEOUT", 0.3),

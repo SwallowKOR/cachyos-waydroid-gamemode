@@ -67,7 +67,7 @@ def cancelled(stop: Event):
         raise Cancelled
 
 
-def cage_display(cage: subprocess.Popen, stop: Event) -> str:
+def cage_display(cage: subprocess.Popen, stop: Event, occupied: set[str]) -> str:
     deadline = time.monotonic() + CAGE_TIMEOUT
     # The only stdout expected here is from our primary client (display.py).
     while time.monotonic() < deadline and cage.poll() is None:
@@ -77,11 +77,10 @@ def cage_display(cage: subprocess.Popen, stop: Event) -> str:
         line = os.read(cage.stdout.fileno(), 256).decode(errors="replace").strip()
         if not line:
             break
-        if (
-            re.fullmatch(r"wayland-\d+", line)
-            and (runtime() / line).is_socket()
-            and (runtime() / line) != (runtime() / wayland_display())
-        ):
+        if not re.fullmatch(r"wayland-\d+", line) or line in occupied:
+            break
+        path = runtime() / line
+        if not path.is_symlink() and path.is_socket():
             return line
         break
     raise LaunchError(
@@ -133,6 +132,9 @@ def display(profile: Profile, stop: Event, log, size: str):
             host.pop("WAYLAND_DISPLAY", None)
         else:
             host["WAYLAND_DISPLAY"] = wayland_display()
+        # Snapshot before spawn. A stale WAYLAND_DISPLAY can become valid
+        # when Cage reuses that name. Never resize any pre-existing socket.
+        occupied = {p.name for p in runtime().glob("wayland-*") if p.is_socket()}
         print(f"Starting Cage ({backend})", file=log)
         cage = subprocess.Popen(
             ["cage", "--", sys.executable, "-I", str(Path(__file__).with_name("display.py"))],
@@ -144,7 +146,7 @@ def display(profile: Profile, stop: Event, log, size: str):
         )
         try:
             try:
-                nested = cage_display(cage, stop)
+                nested = cage_display(cage, stop, occupied)
             except LaunchError as exc:
                 print(exc, file=log)
                 continue

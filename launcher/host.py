@@ -70,6 +70,19 @@ def available_backends(requested: str) -> list[str]:
     return [requested] if requested in candidates else []
 
 
+def prepare_gui_environment() -> bool:
+    if display := wayland_display():
+        os.environ["WAYLAND_DISPLAY"] = display
+    if not os.getenv("QT_QPA_PLATFORM"):
+        # Qt tries this list in order. A stale DISPLAY must not make the
+        # launcher abort before the user can choose a working backend.
+        choices = available_backends("auto")
+        if not choices:
+            return False
+        os.environ["QT_QPA_PLATFORM"] = ";".join("xcb" if b == "x11" else b for b in choices)
+    return True
+
+
 def screen_size() -> str:
     if os.getenv("DISPLAY") and shutil.which("xdpyinfo"):
         try:
