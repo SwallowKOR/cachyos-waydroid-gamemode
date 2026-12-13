@@ -16,6 +16,8 @@ class Controller:
     def __init__(self, window):
         self.window = window
         self.pads = {}
+        self.source = None
+        self.recent = {}
         self.next_scan = 0
         self.timer = QTimer(window)
         if InputDevice:
@@ -55,11 +57,25 @@ class Controller:
                 return key.Key_Down if event.value > 0 else key.Key_Up
         return None
 
+    def duplicate(self, key):
+        """Ignore mirrored Steam Input events, preserving taps from the same source."""
+        if not self.pads:
+            return False
+        if key == Qt.Key.Key_Enter:
+            key = Qt.Key.Key_Return
+        now = monotonic()
+        previous = self.recent.get(key)
+        if previous and previous[0] != self.source and now - previous[1] < 0.08:
+            return True
+        self.recent[key] = (self.source, now)
+        return False
+
     def poll(self):
         if not self.window.isActiveWindow() or not self.window.isVisible():
             for pad in self.pads.values():
                 pad.close()
             self.pads.clear()
+            self.recent.clear()
             return
         if monotonic() >= self.next_scan:
             self.detect()
@@ -69,10 +85,14 @@ class Controller:
                     key = self.translate(event)
                     target = QApplication.focusWidget()
                     if key and target:
-                        for kind in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
-                            QApplication.sendEvent(
-                                target, QKeyEvent(kind, key, Qt.KeyboardModifier.NoModifier)
-                            )
+                        self.source = (path, event.type, event.code)
+                        try:
+                            for kind in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
+                                QApplication.sendEvent(
+                                    target, QKeyEvent(kind, key, Qt.KeyboardModifier.NoModifier)
+                                )
+                        finally:
+                            self.source = None
             except BlockingIOError:
                 pass
             except OSError:

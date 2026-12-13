@@ -96,6 +96,33 @@ class Gui(Sandbox):
             Qt.Key.Key_Left,
         )
 
+    def test_steam_input_mirrors_do_not_navigate_twice(self):
+        if not controller.InputDevice:
+            self.skipTest("python-evdev missing")
+        from evdev import InputEvent, ecodes
+
+        class Pad:
+            def read(self):
+                yield InputEvent(0, 0, ecodes.EV_ABS, ecodes.ABS_HAT0Y, 1)
+
+            def close(self):
+                pass
+
+        window = self.window
+        pads = window.controller
+        pads.timer.stop()
+        pads.pads = {"physical": Pad(), "steam": Pad()}
+        with patch.object(controller, "monotonic", return_value=10.0):
+            pads.poll()
+            self.assertTrue(window.target.hasFocus())
+            self.key(Qt.Key.Key_Down)  # A matching Steam Input keyboard binding.
+            self.assertTrue(window.target.hasFocus())
+            pads.poll()  # A second tap from the same device should still work.
+            self.assertTrue(window.resolution.hasFocus())
+        with patch.object(controller, "monotonic", return_value=10.2):
+            self.key(Qt.Key.Key_Down)
+            self.assertTrue(window.backend.hasFocus())
+
     def test_game_mode_hides_on_ready_and_returns_after_stop(self):
         window = self.window
         os.environ["XDG_CURRENT_DESKTOP"] = "gamescope"

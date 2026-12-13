@@ -426,6 +426,12 @@ class Window(QWidget):
             return False
         key = event.key()
         keys = Qt.Key
+        actions = (keys.Key_Enter, keys.Key_Return, keys.Key_Escape)
+        directions = (keys.Key_Up, keys.Key_Left, keys.Key_Down, keys.Key_Right)
+        if key in actions and event.isAutoRepeat():
+            return True
+        if key in actions + directions and self.controller.duplicate(key):
+            return True
         page = self.pages.currentWidget()
         if key == keys.Key_Escape:
             if page != self.main:
@@ -438,7 +444,7 @@ class Window(QWidget):
         if isinstance(target, QPushButton) and key in (keys.Key_Enter, keys.Key_Return):
             target.click()
             return True
-        if key not in (keys.Key_Up, keys.Key_Left, keys.Key_Down, keys.Key_Right):
+        if key not in directions:
             return False
         if target in (self.options, self.output) and key in (keys.Key_Up, keys.Key_Down):
             return False
