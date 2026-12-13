@@ -8,15 +8,11 @@ Launch Android or a specific Android app from Steam Game Mode on **CachyOS Handh
 
 ## Install in Desktop Mode
 
-Download the entire project with **Code → Download ZIP** and extract it. Open a terminal in the extracted folder and run this as your regular user.
+Choose **Code → Download ZIP**, extract the archive and open **Install Waydroid Game Mode** (`Install.desktop`). This runs the included `install.sh` in a terminal.
 
-```bash
-bash install.sh
-```
+If the icon does not open, run `bash install.sh` in the extracted folder. If you already have the standalone installer, run `bash waydroid-gamemode-installer.sh` in its download folder. Use one method as your regular user.
 
-If you already have the standalone installer, run `bash waydroid-gamemode-installer.sh` in its download folder instead. You only need one installation method.
-
-1. Pacman offers to install missing packages. If Waydroid is new, choose **y** to download the default Android image (Vanilla, without Google apps). Existing Waydroid images are left alone.
+1. Pacman offers to install missing packages. On first setup choose **y** for the default Android image (Vanilla), **g** for Google apps (GAPPS), or **Enter** to skip the download. GAPPS may require [device certification](https://docs.waydro.id/faq/google-play-certification). Existing Waydroid images are left alone.
 2. Choose **y** to request a Steam shortcut when the [CachyOS Handheld helper](https://github.com/CachyOS/CachyOS-Handheld/blob/main/usr/bin/steamos-add-to-steam) is available. Skip it if you already have a shortcut.
 3. Check Steam for **Waydroid Game Mode**. If missing, use **Games → Add a Non-Steam Game** and select it or browse to `~/.local/bin/waydroid-gamemode`. Keep forced Proton compatibility **off**.
 4. Return to Game Mode, open the shortcut, and launch **Android home** first. Waydroid exports app shortcuts after Android unlocks. Reopen the launcher to see installed apps.

@@ -21,6 +21,7 @@ Run from the repository root as a normal user. The tests use temporary home dire
 ```sh
 python3 -m unittest discover -s tests -v
 shellcheck install.sh waydroid-cage.sh waydroid-gamemode tools/*.sh tests/*.sh
+desktop-file-validate Install.desktop
 ruff check launcher tests
 ruff format --check launcher tests
 ```
@@ -31,7 +32,7 @@ To build the single-file installer run `bash tools/build-installer.sh`. The outp
 
 ## Handheld test checklist
 
-1. In Desktop Mode, confirm a standard Waydroid session can launch Android, then save work and stop it. Install as the same user who runs Steam.
+1. In Desktop Mode, use the same account as Steam. Extract the project into a path containing spaces and open `Install.desktop`. Check that it runs the included installer. Existing images should skip the Android download prompt. Confirm a standard Waydroid session can launch Android, then save work and stop it.
 2. From **System check**, confirm the display and container status. Launch **Android home**. Check landscape rotation, touch alignment, audio, Wi-Fi and keyboard input. Return to the menu and select an installed app.
 3. In Game Mode, leave compatibility tools disabled. Test the D-pad, A and B. Try the panel's native resolution and 1280 × 720. Repeat after sleep and resume, then with a dock or external monitor if available.
 4. Exit through Steam during boot and after boot. Verify the shortcut stops, `waydroid status` reports a stopped session and the next launch succeeds. Confirm unrelated Cage processes and system display settings are unchanged.

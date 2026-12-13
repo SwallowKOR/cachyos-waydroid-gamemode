@@ -14,7 +14,7 @@ files=(waydroid-gamemode waydroid-cage.sh install.sh LICENSE
        launcher/art/{horizon,icon}.svg)
 
 say() {
-    if [[ ${LANGUAGE:-${LC_ALL:-${LANG:-}}} == ko* ]]; then
+    if [[ ${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}} == ko* ]]; then
         printf '%s\n' "$2"
     else
         printf '%s\n' "$1"
@@ -91,14 +91,17 @@ if [[ ${1:-} != --no-deps ]]; then
         sudo pacman -S --needed "${missing[@]}"
     fi
     if [[ ! -f /var/lib/waydroid/waydroid.cfg ]]; then
+        answer=
         if [[ -t 0 ]]; then
-            say "Download the default Waydroid Android image now? [y/N]" "기본 Waydroid Android 이미지를 지금 다운로드할까요? [y/N]"
+            say "Download Android now? [y] Vanilla  [g] Google apps (GAPPS)  [Enter] Skip" \
+                "Android 이미지를 받을까요? [y] 기본(Vanilla)  [g] Google 앱 포함(GAPPS)  [Enter] 건너뛰기"
+            read -r answer || answer=
         fi
-        if [[ -t 0 ]] && read -r answer && [[ $answer == [yY] ]]; then
-            sudo waydroid init
-        else
-            say "Before the first launch, run sudo waydroid init in Desktop Mode." "첫 실행 전에 데스크톱 모드에서 sudo waydroid init을 실행하세요."
-        fi
+        case $answer in
+            [yY]) sudo waydroid init ;;
+            [gG]) sudo waydroid init -s GAPPS ;;
+            *) say "Before the first launch, run sudo waydroid init in Desktop Mode." "첫 실행 전에 데스크톱 모드에서 sudo waydroid init을 실행하세요." ;;
+        esac
     fi
 fi
 

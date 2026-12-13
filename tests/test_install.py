@@ -3,6 +3,7 @@ import pty
 import shutil
 import subprocess
 import unittest
+from pathlib import Path
 
 from support import ROOT, Sandbox
 
@@ -11,6 +12,7 @@ from support import ROOT, Sandbox
 class Installer(Sandbox):
     def setUp(self):
         super().setUp()
+        (self.bin / "steamos-add-to-steam").symlink_to(self.stub)
         self.bin_link = self.home / ".local/bin/waydroid-gamemode"
         data = self.home / "My data"
         os.environ["XDG_DATA_HOME"] = str(data)
@@ -70,21 +72,35 @@ class Installer(Sandbox):
         sudo = [c[:-3] for c in self.commands() if c[0] == "sudo"]
         self.assertEqual(sudo, [["sudo", "pacman", "-S", "--needed", "waydroid"]])
 
+    def interactive_install(self, answers):
+        master, slave = pty.openpty()
+        try:
+            os.write(master, answers)
+            return subprocess.run(
+                ["bash", ROOT / "install.sh"], check=True, capture_output=True, timeout=15, stdin=slave
+            )
+        finally:
+            os.close(master)
+            os.close(slave)
+
+    def test_image_install_requires_an_explicit_choice_and_a_new_install(self):
+        initialized = Path("/var/lib/waydroid/waydroid.cfg").is_file()
+        for choice, extra in [(b"\n", None), (b"x\n", None), (b"y\n", []), (b"G\n", ["-s", "GAPPS"])]:
+            with self.subTest(choice=choice):
+                self.calls.write_text("")
+                self.interactive_install(choice + b"n\n")
+                sudo = [c[:-3] for c in self.commands() if c[0] == "sudo"]
+                expected = [] if initialized or extra is None else [["sudo", "waydroid", "init", *extra]]
+                self.assertEqual(sudo, expected)
+
     def test_opt_in_steam_import_uses_the_generated_shortcut(self):
-        (self.bin / "steamos-add-to-steam").symlink_to(self.stub)
         for answer, count in [(b"n", 0), (b"y", 1)]:
-            master, slave = pty.openpty()
-            try:
-                # Either prompt may be absent on an initialized machine.
-                os.write(master, answer + b"\n" + answer + b"\n")
-                subprocess.run(
-                    ["bash", ROOT / "install.sh"], check=True, capture_output=True, timeout=15, stdin=slave
-                )
-            finally:
-                os.close(master)
-                os.close(slave)
+            # Android initialization is never offered on a configured machine.
+            answers = b"" if Path("/var/lib/waydroid/waydroid.cfg").is_file() else b"n\n"
+            self.interactive_install(answers + answer + b"\n")
             imports = [c[:-3] for c in self.commands() if c[0] == "steamos-add-to-steam"]
             self.assertEqual(imports, [["steamos-add-to-steam", str(self.entry)]] * count)
+            self.assertFalse(any(c[0] == "sudo" for c in self.commands()))
 
     def test_portable_installer_from_any_working_directory(self):
         bundle = self.home / "Installer file.sh"

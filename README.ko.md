@@ -8,15 +8,11 @@
 
 ## 데스크톱 모드에서 설치하기
 
-단일 설치 파일을 받았다면 다운로드한 폴더에서 터미널을 열고 아래 명령을 실행하세요. 일반 사용자로 실행하면 됩니다.
+**ZIP 파일**을 받았다면 압축을 풀고 **Waydroid Game Mode 설치**(`Install.desktop`)를 여세요. 같은 폴더의 `install.sh`가 터미널에서 실행됩니다. GitHub에서는 **Code → Download ZIP**으로 전체 프로젝트를 받을 수 있습니다.
 
-```bash
-bash waydroid-gamemode-installer.sh
-```
+설치 아이콘이 열리지 않으면 압축을 푼 폴더에서 터미널을 열고 `bash install.sh`를 실행하세요. **단일 설치 파일**을 받았다면 다운로드한 폴더에서 `bash waydroid-gamemode-installer.sh`만 실행하면 됩니다. 어느 방법이든 일반 사용자로 한 번만 실행하세요.
 
-GitHub에서 받을 때는 **Code → Download ZIP**으로 프로젝트 전체를 받고 압축을 푸세요. 압축을 푼 폴더에서 `bash install.sh`를 실행하면 됩니다. 두 방법 중 하나만 쓰세요.
-
-1. 설치 프로그램이 필요한 패키지만 찾아 설치합니다. Waydroid를 처음 쓰는 경우 Android 이미지 다운로드 질문에 **y**를 입력하세요. 기본 이미지는 Google 앱이 없는 Vanilla입니다. 이미 설정된 Waydroid는 그대로 사용합니다.
+1. 필요한 패키지를 설치한 뒤 Waydroid를 처음 쓰는 경우 Android 이미지를 고르세요. **y**는 기본 이미지(Vanilla), **g**는 Google 앱 포함 이미지(GAPPS), **Enter**는 건너뛰기입니다. GAPPS는 [기기 인증](https://docs.waydro.id/faq/google-play-certification)이 필요할 수 있습니다. 기존 Waydroid 설정은 유지됩니다.
 2. Steam에 등록할지 물어보면 **y**를 입력하세요. 기존에 등록한 경우 중복으로 추가할 필요가 없습니다.
 3. Steam 라이브러리에 **Waydroid Game Mode**가 있는지 확인하세요. 자동 등록 도구가 없거나 추가되지 않았다면 **게임 → 비 Steam 게임을 내 라이브러리에 추가**에서 선택하세요. 직접 찾을 때는 `~/.local/bin/waydroid-gamemode`를 지정합니다. **Proton 호환성 강제 사용은 꺼 두세요.**
 4. 게임 모드로 돌아가 처음에는 **Android 홈**을 실행하세요. Android 잠금이 풀린 뒤 Waydroid가 앱 바로가기를 만들면 다음 실행부터 설치한 앱을 고를 수 있습니다.
